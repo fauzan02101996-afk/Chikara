@@ -956,7 +956,6 @@
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl"></div>
 
   <!-- ===================== APPLICATION SCRIPT ===================== -->
-
   <script>
     window.__firebase_config = JSON.stringify({
       apiKey: "AIzaSyBC7nO7NJv83k4xTwd6EHZAbZk6ZZX6dyA",
@@ -966,8 +965,7 @@
       messagingSenderId: "959334165148",
       appId: "1:959334165148:web:061f4add81d71cbe581b59"
     });
-</script>
-  
+  </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -998,14 +996,9 @@
         fbAuth = getAuth(app);
         fbDb = getFirestore(app);
 
-        // RULE 3: Auth before any Firestore query
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(fbAuth, __initial_auth_token);
-          fbUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(fbAuth);
-          fbUser = cred.user;
-        }
+        // Sign in anonymously to match the user's own Firebase project (chikara-pos)
+        const cred = await signInAnonymously(fbAuth);
+        fbUser = cred.user;
 
         if (!fbUser) {
           updateCloudBadge('Cloud: Gagal Auth', 'bg-red-100 text-red-700');
@@ -2654,12 +2647,12 @@
 
     function getFinancialSummary() {
       const range = getDashDateRange();
-      const lunas = (state.orders || []).filter(o => o.status === 'Lunas' && isInDateRange(o.timestamp, range));
+      const filteredOrders = (state.orders || []).filter(o => o.status === 'Lunas' && isInDateRange(o.timestamp, range));
       const filteredExpenses = (state.expenses || []).filter(e => isInDateRange(e.timestamp, range));
-      const totalOmzet = lunas.reduce((s, o) => s + (Number(o.total) || 0), 0);
-      const cashOmzet = lunas.filter(o => o.method === 'Tunai').reduce((s, o) => s + (Number(o.total) || 0), 0);
-      const qrisOmzet = lunas.filter(o => o.method === 'QRIS').reduce((s, o) => s + (Number(o.total) || 0), 0);
-      const totalHpp = lunas.reduce((s, o) => s + (Number(o.hppTotal) || 0), 0);
+      const totalOmzet = filteredOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const cashOmzet = filteredOrders.filter(o => o.method === 'Tunai').reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const qrisOmzet = filteredOrders.filter(o => o.method === 'QRIS').reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const totalHpp = filteredOrders.reduce((s, o) => s + (Number(o.hppTotal) || 0), 0);
       const grossProfit = totalOmzet - totalHpp;
       const totalExpense = filteredExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const netProfit = grossProfit - totalExpense;
@@ -2667,7 +2660,7 @@
       // Hitung Top Menu Terlaris
       const menuMap = {};
       let totalPortions = 0;
-      lunas.forEach(o => {
+      filteredOrders.forEach(o => {
         (o.items || []).forEach(it => {
           const key = it.baseName || it.name;
           if (!menuMap[key]) menuMap[key] = { name: key, qty: 0, revenue: 0 };
@@ -2678,7 +2671,7 @@
       });
       const topMenus = Object.values(menuMap).sort((a, b) => b.qty - a.qty).slice(0, 5);
 
-      return { count: lunas.length, totalOmzet, cashOmzet, qrisOmzet, totalHpp, grossProfit, totalExpense, netProfit, filteredExpenses, topMenus, totalPortions, rangeLabel: range.label };
+      return { count: filteredOrders.length, filteredOrders, totalOmzet, cashOmzet, qrisOmzet, totalHpp, grossProfit, totalExpense, netProfit, filteredExpenses, topMenus, totalPortions, rangeLabel: range.label };
     }
 
     function renderDashboard() {
@@ -2834,69 +2827,190 @@
       reader.readAsText(file);
     }
 
+    function formatPdfDateTime(isoStr) {
+      const d = new Date(isoStr);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}.${pad(d.getMinutes())}`;
+    }
+
     function downloadFinancialReportPdf() {
       const f = getFinancialSummary();
-      const rowsExp = (f.filteredExpenses || []).map(ex => `
+      const boothName = (state.settings.boothName || 'CHIKARA!').toUpperCase();
+      const boothAddr = state.settings.boothAddress || '';
+      const printedAt = formatPdfDateTime(new Date().toISOString());
+      const netMarginPct = f.totalOmzet > 0 ? ((f.netProfit / f.totalOmzet) * 100).toFixed(1) : '0.0';
+      const totalRestock = 0;
+
+      const salesRows = (f.filteredOrders || []).map((o, idx) => {
+        const detail = (o.items || []).map(it => {
+          const extra = it.note ? ` [${it.note}]` : '';
+          return `${it.qty}x ${it.name}${extra}`;
+        }).join(', ');
+        const gross = (Number(o.total) || 0) - (Number(o.hppTotal) || 0);
+        const notaId = String(o.id || '').startsWith('#') ? o.id : `#${o.id}`;
+        const customerLabel = `${o.cashier || 'Umum'} (${o.method || 'Tunai'})`;
+        return `
+          <tr>
+            <td style="border:1px solid #cbd5e1;padding:5px 6px;text-align:center;">${idx + 1}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 6px;font-weight:600;white-space:nowrap;">${notaId}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 6px;white-space:nowrap;">${formatPdfDateTime(o.timestamp)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 6px;">${customerLabel}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 6px;">${detail}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 6px;text-align:right;white-space:nowrap;">${formatIDR(o.total)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 6px;text-align:right;white-space:nowrap;">${formatIDR(gross)}</td>
+          </tr>
+        `;
+      }).join('') || `
         <tr>
-          <td style="border:1px solid #cbd5e1;padding:6px 8px;">${new Date(ex.timestamp).toLocaleDateString('id-ID')}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px 8px;">${ex.note}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;">${formatIDR(ex.amount)}</td>
+          <td colspan="7" style="border:1px solid #cbd5e1;padding:8px;text-align:center;color:#64748b;">Tidak ada transaksi penjualan pada periode ini</td>
         </tr>
-      `).join('') || `<tr><td colspan="3" style="border:1px solid #cbd5e1;padding:8px;text-align:center;color:#64748b;">Tidak ada pengeluaran</td></tr>`;
+      `;
+
+      const rowsExp = (f.filteredExpenses || []).map((ex, idx) => `
+        <tr>
+          <td style="border:1px solid #cbd5e1;padding:5px 6px;text-align:center;">${idx + 1}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px 6px;white-space:nowrap;">${formatPdfDateTime(ex.timestamp)}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px 6px;">${ex.category || 'Operasional'}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px 6px;">${ex.note}</td>
+          <td style="border:1px solid #cbd5e1;padding:5px 6px;text-align:right;white-space:nowrap;">${formatIDR(ex.amount)}</td>
+        </tr>
+      `).join('') || `
+        <tr>
+          <td colspan="5" style="border:1px solid #cbd5e1;padding:8px;text-align:center;color:#64748b;">Tidak ada pengeluaran pada periode ini</td>
+        </tr>
+      `;
 
       const container = document.createElement('div');
-      container.style.cssText = 'font-family:Inter,Arial,sans-serif;padding:24px;color:#0f172a;font-size:13px;background:#ffffff;';
+      container.style.cssText = 'font-family:Inter,Arial,sans-serif;padding:20px;color:#0f172a;font-size:10px;background:#ffffff;line-height:1.4;';
       container.innerHTML = `
-        <h1 style="margin:0;font-size:20px;font-weight:800;">${state.settings.boothName} — Laporan Laba Rugi</h1>
-        <p style="margin:4px 0 0;color:#475569;font-size:12px;">Periode: ${f.rangeLabel} · ${state.settings.boothAddress || ''} · Diunduh: ${new Date().toLocaleString('id-ID')}</p>
-        <table style="width:100%;border-collapse:collapse;margin-top:16px;">
+        <div style="border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">
+          <h1 style="margin:0;font-size:16px;font-weight:900;letter-spacing:0.3px;">LAPORAN KEUANGAN & LABA RUGI</h1>
+          <p style="margin:3px 0 0;font-size:11px;font-weight:700;color:#1e293b;">${boothName}${boothAddr ? ' &nbsp;' + boothAddr : ''}</p>
+        </div>
+
+        <h2 style="margin:0 0 6px;font-size:11px;font-weight:800;color:#0f172a;">I. RINGKASAN LABA RUGI</h2>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
           <thead>
-            <tr>
-              <th style="border:1px solid #94a3b8;background:#f1f5f9;padding:8px;text-align:left;">Komponen Keuangan</th>
-              <th style="border:1px solid #94a3b8;background:#f1f5f9;padding:8px;text-align:right;">Nominal (IDR)</th>
+            <tr style="background:#f1f5f9;">
+              <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:36%;">Komponen Laba Rugi</th>
+              <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:right;width:20%;">Nominal</th>
+              <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:44%;">Keterangan</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td style="border:1px solid #cbd5e1;padding:8px;">Total Omzet (Tunai: ${formatIDR(f.cashOmzet)} | QRIS: ${formatIDR(f.qrisOmzet)})</td>
-              <td style="border:1px solid #cbd5e1;padding:8px;text-align:right;font-weight:700;">${formatIDR(f.totalOmzet)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;">Omzet Kotor Penjualan</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;font-weight:600;">${formatIDR(f.totalOmzet)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">${f.count} Nota Transaksi</td>
             </tr>
             <tr>
-              <td style="border:1px solid #cbd5e1;padding:8px;">Total HPP Terjual (${f.count} transaksi lunas)</td>
-              <td style="border:1px solid #cbd5e1;padding:8px;text-align:right;">-${formatIDR(f.totalHpp)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;">Total Modal Terjual (HPP)</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;">${formatIDR(f.totalHpp)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">Berdasarkan resep BOM / HPP produk</td>
             </tr>
             <tr>
-              <td style="border:1px solid #cbd5e1;padding:8px;font-weight:700;">Laba Kotor</td>
-              <td style="border:1px solid #cbd5e1;padding:8px;text-align:right;font-weight:700;">${formatIDR(f.grossProfit)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;font-weight:700;">Laba Kotor (Gross Profit)</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;font-weight:700;">${formatIDR(f.grossProfit)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">Omzet Kotor - Total Modal HPP</td>
             </tr>
             <tr>
-              <td style="border:1px solid #cbd5e1;padding:8px;">Total Pengeluaran Operasional</td>
-              <td style="border:1px solid #cbd5e1;padding:8px;text-align:right;">-${formatIDR(f.totalExpense)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;">Biaya Operasional</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;">${formatIDR(f.totalExpense)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">${f.filteredExpenses.length} Catatan Non-Bahan Baku</td>
             </tr>
-            <tr>
-              <td style="border:1px solid #94a3b8;padding:10px;background:#f8fafc;font-weight:800;">Estimasi Laba Bersih</td>
-              <td style="border:1px solid #94a3b8;padding:10px;background:#f8fafc;text-align:right;font-weight:800;">${formatIDR(f.netProfit)}</td>
+            <tr style="background:#f8fafc;">
+              <td style="border:1px solid #64748b;padding:7px 8px;font-weight:900;">LABA BERSIH (NET PROFIT)</td>
+              <td style="border:1px solid #64748b;padding:7px 8px;text-align:right;font-weight:900;">${formatIDR(f.netProfit)}</td>
+              <td style="border:1px solid #64748b;padding:7px 8px;font-weight:700;">Margin Keuntungan: ${netMarginPct}%</td>
             </tr>
           </tbody>
         </table>
-        <h3 style="margin-top:24px;margin-bottom:6px;font-size:14px;font-weight:700;">Rincian Pengeluaran Operasional</h3>
-        <table style="width:100%;border-collapse:collapse;">
+
+        <h2 style="margin:0 0 6px;font-size:11px;font-weight:800;color:#0f172a;">II. REKAP KAS & METODE PEMBAYARAN</h2>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
           <thead>
-            <tr>
-              <th style="border:1px solid #94a3b8;background:#f1f5f9;padding:8px;text-align:left;">Tanggal</th>
-              <th style="border:1px solid #94a3b8;background:#f1f5f9;padding:8px;text-align:left;">Keterangan</th>
-              <th style="border:1px solid #94a3b8;background:#f1f5f9;padding:8px;text-align:right;">Nominal</th>
+            <tr style="background:#f1f5f9;">
+              <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:36%;">Metode / Arus Kas</th>
+              <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:right;width:20%;">Nominal</th>
+              <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:44%;">Keterangan</th>
             </tr>
           </thead>
-          <tbody>${rowsExp}</tbody>
+          <tbody>
+            <tr>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;">Penerimaan Tunai (Cash)</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;font-weight:600;">${formatIDR(f.cashOmzet)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">Uang fisik di laci kasir</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;">Penerimaan QRIS (Non-Tunai)</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;font-weight:600;">${formatIDR(f.qrisOmzet)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">Transfer / Dompet Digital</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;">Belanja Restock Bahan Baku</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;">${formatIDR(totalRestock)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">Dicatat sebagai aset stok (tidak mengurangi laba 2x)</td>
+            </tr>
+          </tbody>
         </table>
+
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 6px;">
+          <h2 style="margin:0;font-size:11px;font-weight:800;color:#0f172a;">III. RINCIAN TRANSAKSI PENJUALAN</h2>
+          <span style="font-size:9px;color:#475569;">Periode: <strong>${f.rangeLabel}</strong> &nbsp;|&nbsp; Dicetak: <strong>${printedAt}</strong></span>
+        </div>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:9px;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="border:1px solid #94a3b8;padding:5px 6px;width:4%;">No</th>
+              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;width:12%;">Nota</th>
+              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;width:15%;">Waktu</th>
+              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;width:16%;">Pelanggan / Bayar</th>
+              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;">Detail Pesanan</th>
+              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:right;width:11%;">Omzet</th>
+              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:right;width:11%;">Laba Kotor</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${salesRows}
+            <tr style="background:#f8fafc;">
+              <td colspan="5" style="border:1px solid #64748b;padding:6px;text-align:right;font-weight:900;">TOTAL PENJUALAN</td>
+              <td style="border:1px solid #64748b;padding:6px;text-align:right;font-weight:900;white-space:nowrap;">${formatIDR(f.totalOmzet)}</td>
+              <td style="border:1px solid #64748b;padding:6px;text-align:right;font-weight:900;white-space:nowrap;">${formatIDR(f.grossProfit)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2 style="margin:0 0 6px;font-size:11px;font-weight:800;color:#0f172a;">IV. RINCIAN PENGELUARAN & BELANJA STOK</h2>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:9px;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="border:1px solid #94a3b8;padding:5px 6px;width:5%;">No</th>
+              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;width:18%;">Waktu</th>
+              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;width:16%;">Kategori</th>
+              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;">Keterangan Pengeluaran</th>
+              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:right;width:14%;">Nominal</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsExp}
+            <tr style="background:#f8fafc;">
+              <td colspan="4" style="border:1px solid #64748b;padding:6px;text-align:right;font-weight:900;">TOTAL SELURUH PENGELUARAN KAS</td>
+              <td style="border:1px solid #64748b;padding:6px;text-align:right;font-weight:900;white-space:nowrap;">${formatIDR(f.totalExpense)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="border-top:1px solid #cbd5e1;padding-top:8px;text-align:center;font-size:9px;color:#64748b;">
+          ${boothName} - Dokumen Laporan Keuangan Resmi | Halaman 1 dari 1
+        </div>
       `;
 
-      const fileName = `laporan-${(state.settings.boothName || 'chikara').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${new Date().toISOString().slice(0, 10)}.pdf`;
+      const preset = document.getElementById('dashDatePreset')?.value || 'all';
+      const fileName = `Laporan_Keuangan_${(state.settings.boothName || 'CHIKARA').replace(/[^a-zA-Z0-9]+/g, '_')}_${preset}_${new Date().toISOString().slice(0, 10)}.pdf`;
       if (typeof html2pdf === 'function') {
         showToast('Menyiapkan file PDF...');
         html2pdf().set({
-          margin: 10,
+          margin: 8,
           filename: fileName,
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: { scale: 2 },
