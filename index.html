@@ -2438,16 +2438,41 @@
     function handleLogoUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      if (file.size > 1024 * 1024) {
-        showToast('Ukuran gambar maksimal 1MB');
+      if (file.size > 3 * 1024 * 1024) {
+        showToast('Ukuran gambar maksimal 3MB');
         event.target.value = '';
         return;
       }
       const reader = new FileReader();
       reader.onload = (e) => {
-        state.settings.boothLogo = e.target.result;
-        applyBranding();
-        showToast('Logo diperbarui, klik Simpan Identitas & Tema');
+        // Kompres logo ke maks 256x256px agar ringan & aman disimpan di localStorage + Cloud Firestore
+        const img = new Image();
+        img.onload = () => {
+          const maxSize = 256;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxSize) {
+            h = Math.round((h * maxSize) / w);
+            w = maxSize;
+          } else if (h >= w && h > maxSize) {
+            w = Math.round((w * maxSize) / h);
+            h = maxSize;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/png', 0.9);
+          state.settings.boothLogo = compressed;
+          saveState();
+          applyBranding();
+          showToast('Logo booth berhasil diubah & disimpan');
+        };
+        img.onerror = () => {
+          showToast('Gagal membaca file gambar');
+        };
+        img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
