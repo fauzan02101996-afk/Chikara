@@ -1059,6 +1059,7 @@
   </script>
   <script>
     const STORAGE_KEY = 'chikara_pos_v1';
+    const SESSION_KEY = 'chikara_pos_session';
     const DEFAULT_CATEGORIES = ['Chicken Bites', 'Add-on', 'Drinks', 'Combo'];
 
     // Default initial state (Zeroed-out transactions & omzet)
@@ -1328,8 +1329,9 @@
       }
     }
 
-    function loginSuccess(role, userName = '') {
+    function loginSuccess(role, userName = '', isAutoRestore = false) {
       currentUser = { role, name: userName || (role === 'admin' ? 'Admin' : 'Kasir') };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
       pinBuffer = '';
       updatePinDots();
       document.getElementById('loginScreen').classList.add('hidden');
@@ -1345,11 +1347,14 @@
       }
       renderNav();
       switchTab(currentUser.role === 'admin' ? 'dashboard' : 'pos');
-      showToast(`Selamat datang, ${currentUser.name}`);
+      if (!isAutoRestore) {
+        showToast(`Selamat datang, ${currentUser.name}`);
+      }
     }
 
     function logout() {
       currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
       document.getElementById('mainApp').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
     }
@@ -3051,6 +3056,16 @@
     // Init Icons & Brand Name on Load
     window.addEventListener('DOMContentLoaded', () => {
       applyBranding();
+      // Pulihkan sesi login otomatis agar tidak perlu input PIN ulang saat reload
+      try {
+        const savedSession = localStorage.getItem(SESSION_KEY);
+        if (savedSession) {
+          const parsed = JSON.parse(savedSession);
+          if (parsed && parsed.role) {
+            loginSuccess(parsed.role, parsed.name, true);
+          }
+        }
+      } catch (e) {}
       // Generate Dynamic PWA Manifest agar siap dipasang ke layar utama HP/Tablet
       try {
         const manifest = {
