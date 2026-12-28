@@ -131,6 +131,10 @@
 
         <!-- Actions -->
         <div class="flex items-center gap-2 shrink-0">
+          <button id="shiftHeaderBtn" onclick="openShiftModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+            <span id="shiftHeaderLabel" class="hidden sm:inline">Shift</span>
+          </button>
           <button onclick="logout()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 text-xs font-bold transition">
             <i data-lucide="log-out" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Keluar</span>
@@ -461,6 +465,57 @@
           <!-- Rendered by JS -->
         </div>
 
+        <!-- Kalkulator & Progres Balik Modal (BEP) -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
+                <i data-lucide="target" class="w-5 h-5 text-emerald-600"></i>
+                Kalkulator & Progres Balik Modal (BEP)
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Hitung otomatis progres pengembalian modal awal usaha dari total laba bersih terkumpul.</p>
+            </div>
+            <span id="bepStatusBadge" class="w-fit text-[11px] font-black px-3 py-1 rounded-full bg-slate-100 text-slate-600">Belum Diatur</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5">
+            <div class="flex-1">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Total Modal Awal Usaha (Rp)</label>
+              <input id="bepCapitalInput" type="number" min="0" inputmode="numeric" placeholder="Contoh: 5000000" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 outline-none text-sm font-black text-slate-900" />
+            </div>
+            <button onclick="saveInitialCapital()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow transition shrink-0">
+              Simpan Modal Awal
+            </button>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-600">Progres Balik Modal</span>
+              <span id="bepProgressText" class="text-emerald-700 font-black">0%</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="bepProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Stat Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+              <p class="text-[10px] font-bold text-slate-500 uppercase">Laba Bersih Terkumpul</p>
+              <p id="bepCollectedProfit" class="text-base font-black text-emerald-700 mt-0.5">Rp 0</p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+              <p class="text-[10px] font-bold text-slate-500 uppercase">Sisa Modal / Surplus</p>
+              <p id="bepRemainingCapital" class="text-base font-black text-slate-900 mt-0.5">Rp 0</p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+              <p class="text-[10px] font-bold text-slate-500 uppercase">Estimasi Balik Modal</p>
+              <p id="bepEstimateDays" class="text-base font-black text-brand-orange mt-0.5">-</p>
+            </div>
+          </div>
+        </div>
+
         <!-- Top Menu Terlaris -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
@@ -471,6 +526,49 @@
             <span id="dashTopMenuBadge" class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">0 Porsi</span>
           </div>
           <div id="dashboardTopMenus" class="space-y-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Analitik Jam Ramai & Tren Omzet Harian -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
+                <i data-lucide="clock-4" class="w-5 h-5 text-brand-orange"></i>
+                Jam Ramai (Peak Hours)
+              </h3>
+              <span id="dashPeakHourBadge" class="text-[11px] font-bold text-brand-orange bg-orange-50 px-2.5 py-1 rounded-full">-</span>
+            </div>
+            <div id="dashboardPeakHoursChart" class="space-y-2 max-h-64 overflow-y-auto pr-0.5">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
+                <i data-lucide="trending-up" class="w-5 h-5 text-emerald-600"></i>
+                Tren Omzet Harian
+              </h3>
+              <span id="dashDailyTrendBadge" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">0 Hari</span>
+            </div>
+            <div id="dashboardDailyTrendChart" class="space-y-2 max-h-64 overflow-y-auto pr-0.5">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Riwayat Shift Kasir (Rekonsiliasi Laci) -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
+              <i data-lucide="clock" class="w-5 h-5 text-blue-600"></i>
+              Riwayat Shift Kasir
+            </h3>
+            <span id="dashShiftBadge" class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">0 Shift</span>
+          </div>
+          <div id="dashboardShiftList" class="space-y-2 max-h-72 overflow-y-auto pr-0.5">
             <!-- Rendered by JS -->
           </div>
         </div>
@@ -904,28 +1002,62 @@
   </div>
 
   <!-- User Modal (Tambah / Edit User Kasir & Admin PIN) -->
-  <div id="userModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
-    <div class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+  <!-- Modal: Shift & Tutup Kasir (Rekonsiliasi Laci Uang) -->
+  <div id="shiftModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 id="userModalTitle" class="text-lg font-black text-slate-900">Tambah User Kasir</h3>
-        <button onclick="closeModal('userModal')" class="p-2 rounded-full bg-slate-100 text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <div>
+          <h3 class="text-lg font-black text-slate-900">Shift & Tutup Kasir</h3>
+          <p class="text-[11px] text-slate-500">Rekonsiliasi modal awal dan uang fisik di laci kasir</p>
+        </div>
+        <button onclick="closeModal('shiftModal')" class="p-2 rounded-full bg-slate-100 text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <input type="hidden" id="editUserId" />
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nama User</label>
-          <input id="userNameInput" type="text" placeholder="Contoh: Budi / Kasir Shift Pagi" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm disabled:bg-slate-100 disabled:text-slate-500" />
+
+      <!-- Panel: Belum Ada Shift Aktif (Buka Shift) -->
+      <div id="shiftOpenPanel" class="space-y-3">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-600">
+          Status saat ini: <strong class="text-slate-900">Belum ada shift dibuka</strong>. Masukkan jumlah uang modal kembalian yang ada di laci saat mulai buka booth.
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Peran</label>
-          <input id="userRoleDisplay" type="text" disabled class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-600 text-sm font-bold" />
+          <label class="block text-xs font-bold text-slate-600 mb-1">Modal Awal Laci (Rp)</label>
+          <input id="shiftStartCashInput" type="number" min="0" inputmode="numeric" placeholder="Contoh: 200000" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-lg font-black text-slate-900" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">PIN Akses Baru (4 Digit Angka)</label>
-          <input id="userPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-lg font-black tracking-[0.4em] text-center" />
-        </div>
+        <button onclick="startShift()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow transition">
+          Buka Shift Sekarang
+        </button>
       </div>
-      <button onclick="saveUser()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow">Simpan User</button>
+
+      <!-- Panel: Shift Sedang Berjalan (Tutup Shift) -->
+      <div id="shiftClosePanel" class="hidden space-y-3">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-1 text-xs">
+          <div class="flex justify-between"><span class="text-emerald-800 font-semibold">Dibuka oleh</span><span id="shiftActiveCashier" class="font-black text-emerald-900">-</span></div>
+          <div class="flex justify-between"><span class="text-emerald-800 font-semibold">Waktu buka</span><span id="shiftActiveTime" class="font-bold text-emerald-900">-</span></div>
+          <div class="flex justify-between"><span class="text-emerald-800 font-semibold">Modal awal laci</span><span id="shiftActiveStartCash" class="font-black text-emerald-900">Rp 0</span></div>
+          <div class="flex justify-between"><span class="text-emerald-800 font-semibold">Penjualan Tunai (Shift ini)</span><span id="shiftActiveCashSales" class="font-black text-emerald-900">Rp 0</span></div>
+          <div class="flex justify-between pt-1.5 mt-1 border-t border-emerald-200"><span class="text-emerald-900 font-extrabold">Seharusnya di Laci</span><span id="shiftExpectedCash" class="font-black text-sm text-emerald-900">Rp 0</span></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Uang Fisik Aktual di Laci (Rp)</label>
+          <input id="shiftActualCashInput" type="number" min="0" inputmode="numeric" oninput="updateShiftDiffPreview()" placeholder="Hitung uang fisik di laci" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-orange outline-none text-lg font-black text-slate-900" />
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold">
+          <span class="text-slate-600">Selisih Kas</span>
+          <span id="shiftDiffPreview" class="text-sm font-black text-slate-800">Rp 0 (Pas)</span>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Catatan Tutup Shift (Opsional)</label>
+          <input id="shiftCloseNoteInput" type="text" placeholder="Contoh: Uang receh pas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-brand-orange" />
+        </div>
+        <button onclick="closeActiveShift()" class="w-full py-3.5 rounded-2xl bg-brand-red hover:bg-red-700 text-white font-black text-sm shadow transition">
+          Tutup Shift & Simpan Laporan
+        </button>
+      </div>
+
+      <!-- Riwayat Shift Terakhir -->
+      <div class="pt-3 border-t border-slate-200 space-y-2">
+        <h4 class="text-xs font-extrabold text-slate-700">Riwayat Shift Terakhir</h4>
+        <div id="shiftHistoryList" class="space-y-2 max-h-40 overflow-y-auto pr-0.5"></div>
+      </div>
     </div>
   </div>
 
@@ -1071,6 +1203,7 @@
         themePrimary: '#DC2626',
         themeSecondary: '#EA580C',
         receiptNote: 'Terima kasih sudah jajan di CHIKARA!',
+        initialCapital: 0,
         adminPin: '1234',
         cashierPin: '0000'
       },
@@ -1101,7 +1234,9 @@
         { id: 'i3', name: 'Cup Paper', unit: 'pcs', stock: 0, cost: 800 }
       ],
       orders: [], // Zeroed-out state
-      expenses: [] // Tahap 3: Pengeluaran operasional
+      expenses: [], // Tahap 3: Pengeluaran operasional
+      activeShift: null,
+      shifts: []
     };
 
     let state = loadState();
@@ -1145,7 +1280,9 @@
           menus: Array.isArray(parsed.menus) ? parsed.menus : defaultData.menus,
           ingredients: Array.isArray(parsed.ingredients) ? parsed.ingredients : defaultData.ingredients,
           orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+          activeShift: parsed.activeShift || null,
+          shifts: Array.isArray(parsed.shifts) ? parsed.shifts : []
         };
       } catch (e) {
         return structuredClone(defaultData);
@@ -1346,6 +1483,7 @@
         });
       }
       renderNav();
+      updateShiftHeaderUI();
       switchTab(currentUser.role === 'admin' ? 'dashboard' : 'pos');
       if (!isAutoRestore) {
         showToast(`Selamat datang, ${currentUser.name}`);
@@ -1353,6 +1491,11 @@
     }
 
     function logout() {
+      if (currentUser?.role === 'cashier' && state.activeShift) {
+        showToast('Harap Tutup Shift terlebih dahulu sebelum keluar');
+        openShiftModal();
+        return;
+      }
       currentUser = null;
       localStorage.removeItem(SESSION_KEY);
       document.getElementById('mainApp').classList.add('hidden');
@@ -1530,6 +1673,11 @@
     }
 
     function openItemModal(menuId) {
+      if (currentUser?.role === 'cashier' && !state.activeShift) {
+        showToast('Silakan Buka Shift terlebih dahulu sebelum transaksi');
+        openShiftModal();
+        return;
+      }
       const m = (state.menus || []).find(x => x.id === menuId);
       if (!m) return;
       activeItemModal = m;
@@ -1745,6 +1893,11 @@
     }
 
     function openPaymentModal() {
+      if (currentUser?.role === 'cashier' && !state.activeShift) {
+        showToast('Silakan Buka Shift terlebih dahulu sebelum pembayaran');
+        openShiftModal();
+        return;
+      }
       if (cart.length === 0) return;
       document.getElementById('payDiscountType').value = 'nominal';
       document.getElementById('payDiscountValue').value = '';
@@ -2338,13 +2491,26 @@
       const ing = state.ingredients.find(x => x.id === id);
       if (!ing) return;
       ing.stock = Math.round(((Number(ing.stock) || 0) + addQty) * 100) / 100;
+      const unitCost = (!isNaN(newCost) && newCost >= 0) ? newCost : (Number(ing.cost) || 0);
       if (!isNaN(newCost) && newCost >= 0) {
         ing.cost = newCost;
+      }
+      const totalRestockCost = Math.round(addQty * unitCost);
+      if (totalRestockCost > 0) {
+        if (!Array.isArray(state.expenses)) state.expenses = [];
+        state.expenses.unshift({
+          id: 'rst_' + Date.now(),
+          timestamp: new Date().toISOString(),
+          category: 'Restok Bahan',
+          isRestock: true,
+          note: `Restok ${ing.name} (+${addQty} ${ing.unit} @ ${formatIDR(unitCost)})`,
+          amount: totalRestockCost
+        });
       }
       saveState();
       closeModal('restockModal');
       renderIngredients();
-      showToast(`Stok ${ing.name} bertambah +${addQty} ${ing.unit}`);
+      showToast(`Stok ${ing.name} bertambah +${addQty} ${ing.unit}${totalRestockCost > 0 ? ` · Tercatat ${formatIDR(totalRestockCost)}` : ''}`);
     }
 
     function openIngredientModal(id = '') {
@@ -2632,6 +2798,89 @@
     }
 
     // ============ DASHBOARD & LAPORAN (TAHAP 3) ============
+    function saveInitialCapital() {
+      const val = Number(document.getElementById('bepCapitalInput')?.value) || 0;
+      state.settings.initialCapital = Math.max(0, val);
+      saveState();
+      renderBreakEvenCard();
+      showToast('Modal awal usaha disimpan');
+    }
+
+    function renderBreakEvenCard() {
+      const capital = Number(state.settings.initialCapital) || 0;
+      const inputEl = document.getElementById('bepCapitalInput');
+      if (inputEl && document.activeElement !== inputEl) {
+        inputEl.value = capital > 0 ? capital : '';
+      }
+
+      // Hitung total laba bersih dari SELURUH waktu
+      const allPaid = (state.orders || []).filter(o => o.status === 'Lunas');
+      const totalOmzet = allPaid.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const totalHpp = allPaid.reduce((s, o) => s + (Number(o.hppTotal) || 0), 0);
+      const totalExpense = (state.expenses || []).filter(e => !e.isRestock).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const totalNetProfit = totalOmzet - totalHpp - totalExpense;
+
+      const collectedEl = document.getElementById('bepCollectedProfit');
+      const remainingEl = document.getElementById('bepRemainingCapital');
+      const estEl = document.getElementById('bepEstimateDays');
+      const pctTextEl = document.getElementById('bepProgressText');
+      const barEl = document.getElementById('bepProgressBar');
+      const badgeEl = document.getElementById('bepStatusBadge');
+
+      if (collectedEl) {
+        collectedEl.textContent = formatIDR(totalNetProfit);
+        collectedEl.className = `text-base font-black mt-0.5 ${totalNetProfit >= 0 ? 'text-emerald-700' : 'text-red-600'}`;
+      }
+
+      if (capital <= 0) {
+        if (remainingEl) remainingEl.textContent = 'Rp 0';
+        if (estEl) estEl.textContent = '-';
+        if (pctTextEl) pctTextEl.textContent = '0%';
+        if (barEl) barEl.style.width = '0%';
+        if (badgeEl) {
+          badgeEl.textContent = 'Belum Diatur';
+          badgeEl.className = 'w-fit text-[11px] font-black px-3 py-1 rounded-full bg-slate-100 text-slate-600';
+        }
+        return;
+      }
+
+      const progressPct = Math.max(0, Math.min(100, Math.round((totalNetProfit / capital) * 100)));
+      const diff = capital - totalNetProfit;
+
+      if (pctTextEl) pctTextEl.textContent = `${progressPct}%`;
+      if (barEl) barEl.style.width = `${progressPct}%`;
+
+      if (diff <= 0) {
+        if (remainingEl) {
+          remainingEl.textContent = `Surplus ${formatIDR(Math.abs(diff))}`;
+          remainingEl.className = 'text-base font-black text-emerald-700 mt-0.5';
+        }
+        if (estEl) estEl.textContent = 'Sudah BEP! 🎉';
+        if (badgeEl) {
+          badgeEl.textContent = 'Sudah Balik Modal';
+          badgeEl.className = 'w-fit text-[11px] font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-700';
+        }
+      } else {
+        if (remainingEl) {
+          remainingEl.textContent = `Kurang ${formatIDR(diff)}`;
+          remainingEl.className = 'text-base font-black text-slate-900 mt-0.5';
+        }
+        if (badgeEl) {
+          badgeEl.textContent = `Proses ${progressPct}%`;
+          badgeEl.className = 'w-fit text-[11px] font-black px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+        }
+        // Estimasi hari balik modal berdasarkan jumlah hari aktif transaksi
+        const uniqueDays = new Set(allPaid.map(o => new Date(o.timestamp).toDateString())).size;
+        if (totalNetProfit > 0 && uniqueDays > 0) {
+          const avgDailyProfit = totalNetProfit / uniqueDays;
+          const daysLeft = Math.ceil(diff / avgDailyProfit);
+          if (estEl) estEl.textContent = `± ${daysLeft} hari lagi`;
+        } else {
+          if (estEl) estEl.textContent = 'Butuh data laba';
+        }
+      }
+    }
+
     function getDashDateRange() {
       const preset = document.getElementById('dashDatePreset')?.value || 'all';
       const now = new Date();
@@ -2678,13 +2927,16 @@
     function getFinancialSummary() {
       const range = getDashDateRange();
       const filteredOrders = (state.orders || []).filter(o => o.status === 'Lunas' && isInDateRange(o.timestamp, range));
-      const filteredExpenses = (state.expenses || []).filter(e => isInDateRange(e.timestamp, range));
+      const allFilteredExpenses = (state.expenses || []).filter(e => isInDateRange(e.timestamp, range));
+      const operationalExpenses = allFilteredExpenses.filter(e => !e.isRestock);
+      const restockExpenses = allFilteredExpenses.filter(e => !!e.isRestock);
       const totalOmzet = filteredOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
       const cashOmzet = filteredOrders.filter(o => o.method === 'Tunai').reduce((s, o) => s + (Number(o.total) || 0), 0);
       const qrisOmzet = filteredOrders.filter(o => o.method === 'QRIS').reduce((s, o) => s + (Number(o.total) || 0), 0);
       const totalHpp = filteredOrders.reduce((s, o) => s + (Number(o.hppTotal) || 0), 0);
       const grossProfit = totalOmzet - totalHpp;
-      const totalExpense = filteredExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const totalExpense = operationalExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const totalRestock = restockExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const netProfit = grossProfit - totalExpense;
 
       // Hitung Top Menu Terlaris
@@ -2701,7 +2953,25 @@
       });
       const topMenus = Object.values(menuMap).sort((a, b) => b.qty - a.qty).slice(0, 5);
 
-      return { count: filteredOrders.length, filteredOrders, totalOmzet, cashOmzet, qrisOmzet, totalHpp, grossProfit, totalExpense, netProfit, filteredExpenses, topMenus, totalPortions, rangeLabel: range.label };
+      return {
+        count: filteredOrders.length,
+        filteredOrders,
+        totalOmzet,
+        cashOmzet,
+        qrisOmzet,
+        totalHpp,
+        grossProfit,
+        totalExpense,
+        totalRestock,
+        totalCashOut: totalExpense + totalRestock,
+        netProfit,
+        filteredExpenses: allFilteredExpenses,
+        operationalExpenses,
+        restockExpenses,
+        topMenus,
+        totalPortions,
+        rangeLabel: range.label
+      };
     }
 
     function renderDashboard() {
@@ -2732,6 +3002,9 @@
         `;
       }
 
+      // Render Kalkulator & Progres Balik Modal (BEP)
+      renderBreakEvenCard();
+
       // Render Top Menu Terlaris
       const topBadge = document.getElementById('dashTopMenuBadge');
       if (topBadge) topBadge.textContent = `${f.totalPortions} Porsi`;
@@ -2759,7 +3032,7 @@
       }
 
       const expBadge = document.getElementById('dashTotalExpenseBadge');
-      if (expBadge) expBadge.textContent = formatIDR(f.totalExpense);
+      if (expBadge) expBadge.textContent = `Ops: ${formatIDR(f.totalExpense)}${f.totalRestock > 0 ? ` · Restok: ${formatIDR(f.totalRestock)}` : ''}`;
 
       const expList = document.getElementById('dashboardExpenseList');
       if (expList) {
@@ -2769,18 +3042,149 @@
           expList.innerHTML = f.filteredExpenses.map(ex => `
             <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-100">
               <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-800 truncate">${ex.note}</p>
+                <div class="flex items-center gap-1.5">
+                  <p class="text-xs font-bold text-slate-800 truncate">${ex.note}</p>
+                  ${ex.isRestock ? `<span class="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">RESTOK STOK</span>` : ''}
+                </div>
                 <p class="text-[10px] text-slate-400">${new Date(ex.timestamp).toLocaleString('id-ID')}</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="text-xs font-extrabold text-red-600">-${formatIDR(ex.amount)}</span>
+                <span class="text-xs font-extrabold ${ex.isRestock ? 'text-blue-700' : 'text-red-600'}">-${formatIDR(ex.amount)}</span>
                 <button onclick="deleteExpense('${ex.id}')" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-[10px] font-bold">✕</button>
               </div>
             </div>
           `).join('');
         }
       }
+      renderAdminShiftHistory();
+      renderPeakHoursAndTrend(f.filteredOrders);
       lucide.createIcons();
+    }
+
+    function renderPeakHoursAndTrend(orders = []) {
+      const peakWrap = document.getElementById('dashboardPeakHoursChart');
+      const peakBadge = document.getElementById('dashPeakHourBadge');
+      const trendWrap = document.getElementById('dashboardDailyTrendChart');
+      const trendBadge = document.getElementById('dashDailyTrendBadge');
+      if (!peakWrap || !trendWrap) return;
+
+      if (!orders.length) {
+        if (peakBadge) peakBadge.textContent = 'Belum ada data';
+        if (trendBadge) trendBadge.textContent = '0 Hari';
+        peakWrap.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada transaksi pada periode ini.</p>`;
+        trendWrap.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada transaksi pada periode ini.</p>`;
+        return;
+      }
+
+      // Hitung Jam Ramai (Peak Hours)
+      const hourMap = {};
+      orders.forEach(o => {
+        const h = new Date(o.timestamp).getHours();
+        if (!hourMap[h]) hourMap[h] = { hour: h, count: 0, revenue: 0 };
+        hourMap[h].count += 1;
+        hourMap[h].revenue += Number(o.total) || 0;
+      });
+      const hourList = Object.values(hourMap).sort((a, b) => a.hour - b.hour);
+      const maxCount = Math.max(...hourList.map(x => x.count), 1);
+      const peakObj = hourList.reduce((best, cur) => (cur.count > best.count ? cur : best), hourList[0]);
+
+      if (peakBadge) {
+        const hh = String(peakObj.hour).padStart(2, '0');
+        peakBadge.textContent = `Puncak ${hh}:00 (${peakObj.count} nota)`;
+      }
+      peakWrap.innerHTML = hourList.map(item => {
+        const hh = String(item.hour).padStart(2, '0');
+        const pct = Math.max(8, Math.round((item.count / maxCount) * 100));
+        const isPeak = item.hour === peakObj.hour;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="${isPeak ? 'text-brand-red' : 'text-slate-700'}">${hh}:00 - ${hh}:59 ${isPeak ? '🔥' : ''}</span>
+              <span class="text-slate-500">${item.count} nota · <span class="text-slate-900">${formatIDR(item.revenue)}</span></span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${isPeak ? 'bg-gradient-to-r from-brand-red to-amber-500' : 'bg-orange-300'}" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Hitung Tren Omzet Harian
+      const dayMap = {};
+      orders.forEach(o => {
+        const d = new Date(o.timestamp);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const label = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+        if (!dayMap[key]) dayMap[key] = { key, label, count: 0, revenue: 0 };
+        dayMap[key].count += 1;
+        dayMap[key].revenue += Number(o.total) || 0;
+      });
+      const dayList = Object.values(dayMap).sort((a, b) => a.key.localeCompare(b.key)).slice(-14);
+      const maxRev = Math.max(...dayList.map(x => x.revenue), 1);
+
+      if (trendBadge) trendBadge.textContent = `${dayList.length} Hari`;
+      trendWrap.innerHTML = dayList.map(item => {
+        const pct = Math.max(8, Math.round((item.revenue / maxRev) * 100));
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-700">${item.label} <span class="text-[10px] font-medium text-slate-400">(${item.count} nota)</span></span>
+              <span class="text-emerald-700">${formatIDR(item.revenue)}</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminShiftHistory() {
+      const wrap = document.getElementById('dashboardShiftList');
+      const badge = document.getElementById('dashShiftBadge');
+      if (!wrap) return;
+
+      const list = state.shifts || [];
+      const active = state.activeShift;
+      if (badge) {
+        badge.textContent = active ? `${list.length} Selesai · 1 Aktif` : `${list.length} Shift`;
+      }
+
+      const activeHtml = active ? (() => {
+        const cashSales = getShiftCashSales(active.openedAt);
+        const expected = (Number(active.startCash) || 0) + cashSales;
+        return `
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-900">${active.cashier || 'Kasir'} · Dibuka ${new Date(active.openedAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+              <span class="px-2 py-0.5 rounded-full font-black text-[10px] bg-emerald-600 text-white">AKTIF</span>
+            </div>
+            <p class="text-emerald-800 text-[11px]">Modal Awal: <strong>${formatIDR(active.startCash)}</strong> · Tunai Masuk: <strong>${formatIDR(cashSales)}</strong> · Seharusnya: <strong>${formatIDR(expected)}</strong></p>
+          </div>
+        `;
+      })() : '';
+
+      if (list.length === 0 && !active) {
+        wrap.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada riwayat shift kasir tercatat.</p>`;
+        return;
+      }
+
+      const historyHtml = list.map(s => {
+        const diffCls = s.diff === 0 ? 'bg-emerald-100 text-emerald-700' : s.diff > 0 ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700';
+        const diffLabel = s.diff === 0 ? 'Pas' : s.diff > 0 ? `+${formatIDR(s.diff)} (Lebih)` : `${formatIDR(s.diff)} (Kurang)`;
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-900">${s.cashier || 'Kasir'} · ${new Date(s.closedAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+              <span class="px-2 py-0.5 rounded-full font-black text-[10px] ${diffCls}">${diffLabel}</span>
+            </div>
+            <p class="text-slate-600 text-[11px]">Modal: <strong>${formatIDR(s.startCash)}</strong> · Tunai: <strong>${formatIDR(s.cashSales)}</strong> · Aktual Laci: <strong>${formatIDR(s.actualCash)}</strong></p>
+            ${s.note ? `<p class="text-[10px] text-slate-500 italic">Catatan: ${s.note}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      wrap.innerHTML = activeHtml + historyHtml;
     }
 
     function openExpenseModal() {
@@ -2869,7 +3273,7 @@
       const boothAddr = state.settings.boothAddress || '';
       const printedAt = formatPdfDateTime(new Date().toISOString());
       const netMarginPct = f.totalOmzet > 0 ? ((f.netProfit / f.totalOmzet) * 100).toFixed(1) : '0.0';
-      const totalRestock = 0;
+      const totalRestock = f.totalRestock || 0;
 
       const salesRows = (f.filteredOrders || []).map((o, idx) => {
         const detail = (o.items || []).map(it => {
@@ -2922,36 +3326,36 @@
         <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
           <thead>
             <tr style="background:#f1f5f9;">
-              <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:36%;">Komponen Laba Rugi</th>
-              <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:right;width:20%;">Nominal</th>
-              <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:44%;">Keterangan</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Komponen Laba Rugi</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;width:130px;">Nominal</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Keterangan</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;">Omzet Kotor Penjualan</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;font-weight:600;">${formatIDR(f.totalOmzet)}</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">${f.count} Nota Transaksi</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;">Omzet Kotor Penjualan</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;text-align:right;font-weight:600;">${formatIDR(f.totalOmzet)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;color:#475569;">${f.count} Nota Transaksi</td>
             </tr>
             <tr>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;">Total Modal Terjual (HPP)</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;">${formatIDR(f.totalHpp)}</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">Berdasarkan resep BOM / HPP produk</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;">Total Modal Terjual (HPP)</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;text-align:right;font-weight:600;">${formatIDR(f.totalHpp)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;color:#475569;">Berdasarkan resep BOM / HPP produk</td>
             </tr>
             <tr>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;font-weight:700;">Laba Kotor (Gross Profit)</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;font-weight:700;">${formatIDR(f.grossProfit)}</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">Omzet Kotor - Total Modal HPP</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;font-weight:700;">Laba Kotor (Gross Profit)</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;text-align:right;font-weight:700;">${formatIDR(f.grossProfit)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;color:#475569;">Omzet Kotor - Total Modal HPP</td>
             </tr>
             <tr>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;">Biaya Operasional</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;">${formatIDR(f.totalExpense)}</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">${f.filteredExpenses.length} Catatan Non-Bahan Baku</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;">Biaya Operasional</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;text-align:right;font-weight:600;">${formatIDR(f.totalExpense)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;color:#475569;">${(f.operationalExpenses || []).length} Catatan Non-Bahan Baku</td>
             </tr>
             <tr style="background:#f8fafc;">
-              <td style="border:1px solid #64748b;padding:7px 8px;font-weight:900;">LABA BERSIH (NET PROFIT)</td>
-              <td style="border:1px solid #64748b;padding:7px 8px;text-align:right;font-weight:900;">${formatIDR(f.netProfit)}</td>
-              <td style="border:1px solid #64748b;padding:7px 8px;font-weight:700;">Margin Keuntungan: ${netMarginPct}%</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;font-weight:900;">LABA BERSIH (NET PROFIT)</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-weight:900;color:${f.netProfit >= 0 ? '#059669' : '#dc2626'};">${formatIDR(f.netProfit)}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;font-weight:700;color:#334155;">Margin Keuntungan: ${netMarginPct}%</td>
             </tr>
           </tbody>
         </table>
@@ -2960,99 +3364,241 @@
         <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
           <thead>
             <tr style="background:#f1f5f9;">
-              <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:36%;">Metode / Arus Kas</th>
-              <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:right;width:20%;">Nominal</th>
-              <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:44%;">Keterangan</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Metode / Arus Kas</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;width:130px;">Nominal</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Keterangan</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;">Penerimaan Tunai (Cash)</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;font-weight:600;">${formatIDR(f.cashOmzet)}</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">Uang fisik di laci kasir</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;">Penerimaan Tunai (Cash)</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;text-align:right;font-weight:600;">${formatIDR(f.cashOmzet)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;color:#475569;">Uang fisik di laci kasir</td>
             </tr>
             <tr>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;">Penerimaan QRIS (Non-Tunai)</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;font-weight:600;">${formatIDR(f.qrisOmzet)}</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">Transfer / Dompet Digital</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;">Penerimaan QRIS (Non-Tunai)</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;text-align:right;font-weight:600;">${formatIDR(f.qrisOmzet)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;color:#475569;">Transfer / Dompet Digital</td>
             </tr>
             <tr>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;">Belanja Restock Bahan Baku</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;">${formatIDR(totalRestock)}</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 8px;color:#475569;">Dicatat sebagai aset stok (tidak mengurangi laba 2x)</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;">Belanja Restock Bahan Baku</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;text-align:right;font-weight:600;">${formatIDR(totalRestock)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 6px;color:#475569;">Dicatat sebagai aset stok (tidak mengurangi laba 2x)</td>
             </tr>
           </tbody>
         </table>
 
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 6px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px;">
           <h2 style="margin:0;font-size:11px;font-weight:800;color:#0f172a;">III. RINCIAN TRANSAKSI PENJUALAN</h2>
-          <span style="font-size:9px;color:#475569;">Periode: <strong>${f.rangeLabel}</strong> &nbsp;|&nbsp; Dicetak: <strong>${printedAt}</strong></span>
+          <div style="text-align:right;font-size:9px;color:#475569;">
+            <div>Periode: <strong>${f.rangeLabel}</strong></div>
+            <div>Dicetak: ${printedAt}</div>
+          </div>
         </div>
         <table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:9px;">
           <thead>
             <tr style="background:#f1f5f9;">
-              <th style="border:1px solid #94a3b8;padding:5px 6px;width:4%;">No</th>
-              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;width:12%;">Nota</th>
-              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;width:15%;">Waktu</th>
-              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;width:16%;">Pelanggan / Bayar</th>
-              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;">Detail Pesanan</th>
-              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:right;width:11%;">Omzet</th>
-              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:right;width:11%;">Laba Kotor</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;width:24px;">No</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;text-align:left;">Nota</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;text-align:left;">Waktu</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;text-align:left;">Kasir / Bayar</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;text-align:left;">Detail Pesanan</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;text-align:right;">Omzet</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;text-align:right;">Laba Kotor</th>
             </tr>
           </thead>
           <tbody>
             ${salesRows}
-            <tr style="background:#f8fafc;">
-              <td colspan="5" style="border:1px solid #64748b;padding:6px;text-align:right;font-weight:900;">TOTAL PENJUALAN</td>
-              <td style="border:1px solid #64748b;padding:6px;text-align:right;font-weight:900;white-space:nowrap;">${formatIDR(f.totalOmzet)}</td>
-              <td style="border:1px solid #64748b;padding:6px;text-align:right;font-weight:900;white-space:nowrap;">${formatIDR(f.grossProfit)}</td>
+            <tr style="background:#f8fafc;font-weight:800;">
+              <td colspan="5" style="border:1px solid #cbd5e1;padding:6px;text-align:right;">TOTAL PENJUALAN</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${formatIDR(f.totalOmzet)}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${formatIDR(f.grossProfit)}</td>
             </tr>
           </tbody>
         </table>
 
         <h2 style="margin:0 0 6px;font-size:11px;font-weight:800;color:#0f172a;">IV. RINCIAN PENGELUARAN & BELANJA STOK</h2>
-        <table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:9px;">
+        <table style="width:100%;border-collapse:collapse;margin-bottom:16px;font-size:9px;">
           <thead>
             <tr style="background:#f1f5f9;">
-              <th style="border:1px solid #94a3b8;padding:5px 6px;width:5%;">No</th>
-              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;width:18%;">Waktu</th>
-              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;width:16%;">Kategori</th>
-              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:left;">Keterangan Pengeluaran</th>
-              <th style="border:1px solid #94a3b8;padding:5px 6px;text-align:right;width:14%;">Nominal</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;width:24px;">No</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;text-align:left;">Waktu</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;text-align:left;">Kategori</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;text-align:left;">Keterangan Pengeluaran</th>
+              <th style="border:1px solid #cbd5e1;padding:5px;text-align:right;">Nominal</th>
             </tr>
           </thead>
           <tbody>
             ${rowsExp}
-            <tr style="background:#f8fafc;">
-              <td colspan="4" style="border:1px solid #64748b;padding:6px;text-align:right;font-weight:900;">TOTAL SELURUH PENGELUARAN KAS</td>
-              <td style="border:1px solid #64748b;padding:6px;text-align:right;font-weight:900;white-space:nowrap;">${formatIDR(f.totalExpense)}</td>
+            <tr style="background:#f8fafc;font-weight:800;">
+              <td colspan="4" style="border:1px solid #cbd5e1;padding:6px;text-align:right;">TOTAL SELURUH PENGELUARAN KAS</td>
+              <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${formatIDR(f.totalCashOut)}</td>
             </tr>
           </tbody>
         </table>
 
-        <div style="border-top:1px solid #cbd5e1;padding-top:8px;text-align:center;font-size:9px;color:#64748b;">
+        <div style="border-top:1px solid #cbd5e1;padding-top:8px;font-size:8.5px;color:#64748b;text-align:center;">
           ${boothName} - Dokumen Laporan Keuangan Resmi | Halaman 1 dari 1
         </div>
       `;
 
+      const safeName = (state.settings.boothName || 'CHIKARA').replace(/[^a-zA-Z0-9]/g, '_');
       const preset = document.getElementById('dashDatePreset')?.value || 'all';
-      const fileName = `Laporan_Keuangan_${(state.settings.boothName || 'CHIKARA').replace(/[^a-zA-Z0-9]+/g, '_')}_${preset}_${new Date().toISOString().slice(0, 10)}.pdf`;
-      if (typeof html2pdf === 'function') {
-        showToast('Menyiapkan file PDF...');
+      const fileName = `Laporan_Keuangan_${safeName}_${preset}_${new Date().toISOString().slice(0, 10)}.pdf`;
+
+      if (typeof html2pdf !== 'undefined') {
         html2pdf().set({
           margin: 8,
           filename: fileName,
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: { scale: 2 },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        }).from(container).save().then(() => {
-          showToast('Laporan PDF berhasil diunduh');
-        }).catch(() => {
-          showToast('Gagal mengunduh PDF');
-        });
+        }).from(container).save();
+        showToast('Laporan PDF sedang diunduh');
       } else {
-        showToast('Library PDF belum termuat, periksa koneksi internet');
+        showToast('Pustaka PDF belum siap, silakan muat ulang halaman');
       }
+    }
+
+    // ============ SHIFT & TUTUP KASIR MODULE ============
+    function updateShiftHeaderUI() {
+      const btn = document.getElementById('shiftHeaderBtn');
+      const lbl = document.getElementById('shiftHeaderLabel');
+      if (!btn || !lbl) return;
+      if (currentUser?.role !== 'cashier') {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
+        return;
+      }
+      btn.classList.remove('hidden');
+      if (state.activeShift) {
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition';
+        lbl.textContent = 'Shift Aktif';
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition';
+        lbl.textContent = 'Buka Shift';
+      }
+    }
+
+    function getShiftCashSales(openedAtIso) {
+      const startTime = new Date(openedAtIso).getTime();
+      return (state.orders || [])
+        .filter(o => o.status === 'Lunas' && o.method === 'Tunai' && new Date(o.timestamp).getTime() >= startTime)
+        .reduce((s, o) => s + (Number(o.total) || 0), 0);
+    }
+
+    function openShiftModal() {
+      const openPanel = document.getElementById('shiftOpenPanel');
+      const closePanel = document.getElementById('shiftClosePanel');
+      if (state.activeShift) {
+        openPanel.classList.add('hidden');
+        closePanel.classList.remove('hidden');
+        const cashSales = getShiftCashSales(state.activeShift.openedAt);
+        const expected = (Number(state.activeShift.startCash) || 0) + cashSales;
+        document.getElementById('shiftActiveCashier').textContent = state.activeShift.cashier || '-';
+        document.getElementById('shiftActiveTime').textContent = new Date(state.activeShift.openedAt).toLocaleString('id-ID');
+        document.getElementById('shiftActiveStartCash').textContent = formatIDR(state.activeShift.startCash);
+        document.getElementById('shiftActiveCashSales').textContent = formatIDR(cashSales);
+        document.getElementById('shiftExpectedCash').textContent = formatIDR(expected);
+        document.getElementById('shiftActualCashInput').value = expected;
+        document.getElementById('shiftCloseNoteInput').value = '';
+        updateShiftDiffPreview();
+      } else {
+        openPanel.classList.remove('hidden');
+        closePanel.classList.add('hidden');
+        document.getElementById('shiftStartCashInput').value = '';
+      }
+      renderShiftHistory();
+      openModal('shiftModal');
+    }
+
+    function updateShiftDiffPreview() {
+      if (!state.activeShift) return;
+      const cashSales = getShiftCashSales(state.activeShift.openedAt);
+      const expected = (Number(state.activeShift.startCash) || 0) + cashSales;
+      const actual = Number(document.getElementById('shiftActualCashInput').value) || 0;
+      const diff = actual - expected;
+      const el = document.getElementById('shiftDiffPreview');
+      if (!el) return;
+      if (diff === 0) {
+        el.textContent = 'Rp 0 (Pas)';
+        el.className = 'text-sm font-black text-emerald-700';
+      } else if (diff > 0) {
+        el.textContent = `+${formatIDR(diff)} (Lebih)`;
+        el.className = 'text-sm font-black text-blue-700';
+      } else {
+        el.textContent = `${formatIDR(diff)} (Kurang)`;
+        el.className = 'text-sm font-black text-red-600';
+      }
+    }
+
+    function startShift() {
+      const startCash = Number(document.getElementById('shiftStartCashInput').value) || 0;
+      if (startCash < 0) {
+        showToast('Modal awal tidak valid');
+        return;
+      }
+      state.activeShift = {
+        id: 'SHF-' + Date.now().toString().slice(-6),
+        cashier: currentUser?.name || 'Kasir',
+        openedAt: new Date().toISOString(),
+        startCash
+      };
+      saveState();
+      updateShiftHeaderUI();
+      closeModal('shiftModal');
+      showToast('Shift berhasil dibuka');
+    }
+
+    function closeActiveShift() {
+      if (!state.activeShift) return;
+      const cashSales = getShiftCashSales(state.activeShift.openedAt);
+      const expectedCash = (Number(state.activeShift.startCash) || 0) + cashSales;
+      const actualCash = Number(document.getElementById('shiftActualCashInput').value) || 0;
+      const diff = actualCash - expectedCash;
+      const note = document.getElementById('shiftCloseNoteInput').value.trim();
+
+      const record = {
+        ...state.activeShift,
+        closedAt: new Date().toISOString(),
+        closedBy: currentUser?.name || 'Kasir',
+        cashSales,
+        expectedCash,
+        actualCash,
+        diff,
+        note
+      };
+      if (!Array.isArray(state.shifts)) state.shifts = [];
+      state.shifts.unshift(record);
+      state.activeShift = null;
+      saveState();
+      updateShiftHeaderUI();
+      closeModal('shiftModal');
+      const statusText = diff === 0 ? 'Pas' : diff > 0 ? `Lebih ${formatIDR(diff)}` : `Kurang ${formatIDR(Math.abs(diff))}`;
+      showToast(`Shift ditutup (${statusText})`);
+    }
+
+    function renderShiftHistory() {
+      const wrap = document.getElementById('shiftHistoryList');
+      if (!wrap) return;
+      const list = (state.shifts || []).slice(0, 10);
+      if (list.length === 0) {
+        wrap.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-3">Belum ada riwayat shift ditutup.</p>`;
+        return;
+      }
+      wrap.innerHTML = list.map(s => {
+        const diffCls = s.diff === 0 ? 'bg-emerald-100 text-emerald-700' : s.diff > 0 ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700';
+        const diffLabel = s.diff === 0 ? 'Pas' : s.diff > 0 ? `+${formatIDR(s.diff)}` : formatIDR(s.diff);
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-800">${s.cashier} · ${new Date(s.closedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+              <span class="px-1.5 py-0.5 rounded font-black text-[10px] ${diffCls}">${diffLabel}</span>
+            </div>
+            <p class="text-slate-500">Modal: ${formatIDR(s.startCash)} · Tunai: ${formatIDR(s.cashSales)} · Aktual: ${formatIDR(s.actualCash)}</p>
+          </div>
+        `;
+      }).join('');
     }
 
     // ============ GENERIC CONFIRM MODAL ============
